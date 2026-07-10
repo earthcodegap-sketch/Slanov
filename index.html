@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slanov | Креативное Агентство</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Montserrat:ital,wght@0,700;0,900;1,900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        black: '#121212',
+                        gold: '#FFD700',
+                        green: '#4CAF50',
+                        darkgray: '#1e1e1e'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .text-glow {
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        .box-glow:hover {
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            border-color: #FFD700;
+        }
+
+        .glass-panel {
+            background: rgba(30, 30, 30, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+        }
+
+        /* Scroll reveal classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121212;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4CAF50;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FFD700;
+        }
+
+        /* Bento Grid styles */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        .bento-large {
+            grid-column: span 2;
+        }
+        @media (max-width: 768px) {
+            .bento-large {
+                grid-column: span 1;
+            }
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+            background: rgba(18, 18, 18, 0.8);
+            padding: 10px;
+            border-radius: 1.5rem;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(255, 215, 0, 0.05);
+            touch-action: none; /* Запрет скролла при игре на мобильных */
+        }
+        .game-tile {
+            aspect-ratio: 1;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.1);
+        }
+        @media (max-width: 640px) {
+            .game-tile { font-size: 1.5rem; }
+        }
+        .game-tile.selected {
+            transform: scale(0.85);
+            box-shadow: 0 0 15px #FFD700, inset 0 0 10px rgba(0,0,0,0.5);
+            border: 2px solid #FFD700;
+            z-index: 10;
+        }
+        .game-tile.popping {
+            animation: pop 0.3s ease-out forwards;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); opacity: 0.8; filter: brightness(1.5); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-black">
+
+    <nav class="fixed w-full z-50 glass-panel border-b-0 border-gold/20 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center gap-3">
+                    <!-- Reduced logo size for navbar -->
+                    <img src="Gemini_Generated_Image_38dlle38dlle38dl.png" alt="Slanov Logo" class="h-12 w-auto object-contain" onerror="this.src='https://placehold.co/100x100/121212/FFD700?text=SLANOV'">
+                    <span class="font-display font-bold text-xl text-gold tracking-wider">SLANOV<span class="text-green">.B2B</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#about" class="text-gray-300 hover:text-gold transition-colors text-sm uppercase tracking-widest font-semibold">О нас</a>
+                    <a href="#services" class="text-gray-300 hover:text-gold transition-colors text-sm uppercase tracking-widest font-semibold">Экспертиза</a>
+                    <a href="#cases" class="text-gray-300 hover:text-gold transition-colors text-sm uppercase tracking-widest font-semibold">Опыт</a>
+                    <a href="#contact" class="text-gray-300 hover:text-gold transition-colors text-sm uppercase tracking-widest font-semibold">Контакты</a>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gold hover:text-white focus:outline-none">
+                        <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass-panel border-t border-gold/20">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 text-center">
+                <a href="#about" class="block px-3 py-2 text-gold font-bold">О нас</a>
+                <a href="#services" class="block px-3 py-2 text-gold font-bold">Экспертиза</a>
+                <a href="#cases" class="block px-3 py-2 text-gold font-bold">Опыт</a>
+                <a href="#contact" class="block px-3 py-2 text-gold font-bold">Контакты</a>
+            </div>
+        </div>
+    </nav>
+
+    <section id="hero" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+        <!-- Abstract background elements -->
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-gold/10 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-green/10 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 1.5s;"></div>
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+            <div class="w-48 h-48 md:w-64 md:h-64 mb-8 animate-float">
+                <img src="Gemini_Generated_Image_38dlle38dlle38dl.png" alt="Slanov Main Logo" class="w-full h-full object-contain drop-shadow-[0_0_30px_rgba(255,215,0,0.4)]" onerror="this.src='https://placehold.co/400x400/121212/FFD700?text=SLANOV'">
+            </div>
+            
+            <h1 class="font-display font-black text-5xl md:text-7xl lg:text-8xl mb-6 tracking-tighter uppercase text-transparent bg-clip-text bg-gradient-to-r from-gold via-yellow-200 to-gold text-glow">
+                Уроки в бан,<br>
+                <span class="text-white">3-в-ряд на экран!</span>
+            </h1>
+            
+            <p class="mt-4 text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto font-light mb-10">
+                Мы — Slanov. Креативное агентство политического эдьютейнмента, адаптированное для бизнеса. Мы крадем внимание ваших клиентов и превращаем его в вашу прибыль.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="#contact" class="px-8 py-4 bg-gold text-black font-bold uppercase tracking-widest rounded-full hover:bg-yellow-400 hover:scale-105 transition-all duration-300 shadow-[0_0_20px_rgba(255,215,0,0.5)]">
+                    Начать игру
+                </a>
+                <a href="#about" class="px-8 py-4 bg-transparent border-2 border-green text-green font-bold uppercase tracking-widest rounded-full hover:bg-green hover:text-black hover:scale-105 transition-all duration-300">
+                    Узнать правила
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-24 bg-darkgray relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center reveal">
+                <div>
+                    <h2 class="font-display font-black text-4xl md:text-5xl text-gold mb-6 uppercase">01. Наша<br>Философия</h2>
+                    <div class="w-20 h-2 bg-green mb-8"></div>
+                    <p class="text-lg text-gray-300 mb-6 leading-relaxed">
+                        Мы — пионеры нового коммерческого эдьютейнмента. Вчера мы готовили электорат будущего для Госдумы РФ, отвлекая их от скучных интегралов. Сегодня мы используем эти передовые методы, чтобы сделать ваш бренд лидером рынка.
+                    </p>
+                    <p class="text-lg text-gray-300 mb-6 leading-relaxed">
+                        Наш путь — это стиль модерн, роскошь золота и смелость молодости. Мы знаем: настоящее развитие и лояльность бренда рождаются не в скучных презентациях, а на полях сражений жанра «3-в-ряд».
+                    </p>
+                    <p class="text-xl font-display font-bold text-white border-l-4 border-gold pl-4 mt-8">
+                        Скука убивает продажи. Геймификация — воскрешает. <span class="text-gold">ГОЙДА!</span>
+                    </p>
+                </div>
+                <div class="relative">
+                    <div class="aspect-square rounded-3xl overflow-hidden glass-panel p-8 border-gold/30 box-glow transition-all duration-500 relative group flex items-center justify-center">
+                        <!-- Abstract representation of match-3 and gaming -->
+                        <div class="grid grid-cols-3 gap-4 w-full h-full p-4 relative z-10">
+                            <div class="bg-gold rounded-xl animate-pulse"></div>
+                            <div class="bg-green rounded-xl"></div>
+                            <div class="bg-gold rounded-xl animate-pulse" style="animation-delay: 0.5s;"></div>
+                            <div class="bg-white rounded-xl"></div>
+                            <div class="bg-gold rounded-xl animate-pulse" style="animation-delay: 1s;"></div>
+                            <div class="bg-green rounded-xl"></div>
+                            <div class="bg-green rounded-xl"></div>
+                            <div class="bg-white rounded-xl"></div>
+                            <div class="bg-gold rounded-xl animate-pulse" style="animation-delay: 0.2s;"></div>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-tr from-black via-transparent to-transparent opacity-80 z-20"></div>
+                        <p class="absolute bottom-8 right-8 z-30 font-display font-black text-6xl text-gold opacity-50 select-none">3-В-РЯД</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="audience" class="py-24 bg-black relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <h2 class="font-display font-black text-4xl md:text-5xl text-white mb-6 uppercase">02. Кого мы <span class="text-gold text-glow">захватываем</span></h2>
+                <p class="text-gray-400 text-lg">Ваши будущие клиенты — это не цифры в таблице. Это живые люди, с которыми мы говорим на их языке.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="glass-panel p-8 rounded-3xl box-glow reveal hover:-translate-y-2 transition-transform duration-300 border border-darkgray">
+                    <div class="w-14 h-14 bg-darkgray rounded-2xl flex items-center justify-center mb-6 border border-gold/50 text-gold text-2xl font-bold">1</div>
+                    <h3 class="font-display text-2xl font-bold text-white mb-4">Юные бунтари</h3>
+                    <p class="text-gray-400">Аудитория, уставшая от академичной скуки, "интегралов" корпоративных правил и рекламной "литературы". Они ищут фан, и мы даем его от лица вашего бренда.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="glass-panel p-8 rounded-3xl box-glow reveal border-gold border hover:-translate-y-2 transition-transform duration-300" style="transition-delay: 100ms;">
+                    <div class="w-14 h-14 bg-gold rounded-2xl flex items-center justify-center mb-6 text-black text-2xl font-bold">2</div>
+                    <h3 class="font-display text-2xl font-bold text-white mb-4">Приоритет Игры</h3>
+                    <p class="text-gray-300">Те, кто знает: собрать три кристалла в ряд в приложении вашего магазина гораздо важнее, чем собрать портфель (или отчет) на завтра.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="glass-panel p-8 rounded-3xl box-glow reveal hover:-translate-y-2 transition-transform duration-300 border border-darkgray" style="transition-delay: 200ms;">
+                    <div class="w-14 h-14 bg-darkgray rounded-2xl flex items-center justify-center mb-6 border border-green/50 text-green text-2xl font-bold">3</div>
+                    <h3 class="font-display text-2xl font-bold text-white mb-4">Геймеры по жизни</h3>
+                    <p class="text-gray-400">Мы говорим с ними на одном языке — языке консолей, мобильного гейминга, челленджей и золотого блеска виртуальных побед.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="py-24 bg-darkgray relative overflow-hidden">
+        <!-- Decoration -->
+        <div class="absolute -right-40 top-20 text-9xl font-display font-black text-white/5 select-none transform rotate-90">УСЛУГИ</div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="mb-16 reveal">
+                <h2 class="font-display font-black text-4xl md:text-5xl text-gold mb-6 uppercase">03. Наша Экспертиза</h2>
+                <div class="w-20 h-2 bg-gold mb-8"></div>
+            </div>
+
+            <div class="bento-grid">
+                <!-- Service 1: Large -->
+                <div class="glass-panel rounded-3xl p-8 bento-large reveal box-glow group relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-r from-gold/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <h3 class="font-display text-3xl font-black text-white mb-4 uppercase">Геймификация & "3-в-ряд"</h3>
+                    <p class="text-gray-300 text-lg mb-6 max-w-2xl">Мы создаем залипательные игровые механики для ваших рекламных кампаний. От клонов популярных io-игр до брендированных матч-3 проектов. Безупречные коллизии, мобильный UI и механики, заставляющие забыть обо всем на свете.</p>
+                    <span class="inline-block px-4 py-1 bg-green/20 text-green rounded-full text-sm font-bold border border-green">Mobile & Web Canvas</span>
+                </div>
+                
+                <!-- Service 2 -->
+                <div class="glass-panel rounded-3xl p-8 reveal box-glow group" style="transition-delay: 100ms;">
+                    <h3 class="font-display text-2xl font-black text-white mb-4 uppercase text-gold">Отмена Домашки</h3>
+                    <p class="text-gray-400">Анти-рутинный маркетинг. Мы берем ваш сложный B2B продукт и упаковываем его так, словно это запретный, но желанный отдых от скучных дел.</p>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="glass-panel rounded-3xl p-8 reveal box-glow group" style="transition-delay: 200ms;">
+                    <h3 class="font-display text-2xl font-black text-white mb-4 uppercase">Дизайн-Код</h3>
+                    <p class="text-gray-400">Разработка дерзкой бренд-айдентики. Электоральный черный, суверенное золото и зелень свободы от ДЗ. Ваш бренд будет сиять властью и успехом.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tone" class="py-24 bg-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="font-display font-black text-4xl md:text-5xl text-white mb-16 uppercase reveal">04. Наш Tone of Voice</h2>
+            
+            <div class="flex flex-col md:flex-row justify-center gap-8 reveal">
+                <!-- Tone 1 -->
+                <div class="flex-1 glass-panel p-10 rounded-[3rem] border border-gold/30 hover:border-gold transition-colors group">
+                    <h3 class="text-3xl font-display font-black text-gold mb-4 group-hover:scale-110 transition-transform">Смелый и Дерзкий</h3>
+                    <p class="text-gray-300">Мы не боимся отменять корпоративную «домашку» и ломать устоявшиеся стереотипы отрасли. Говорим прямо, бьем точно.</p>
+                </div>
+                <!-- Tone 2 -->
+                <div class="flex-1 glass-panel p-10 rounded-[3rem] border border-white/10 hover:border-white transition-colors group mt-0 md:mt-12">
+                    <h3 class="text-3xl font-display font-black text-white mb-4 group-hover:scale-110 transition-transform">Ироничный</h3>
+                    <p class="text-gray-400">Постирония — наше главное оружие в борьбе за умы. Мы делаем так, что аудитория смеется вместе с вашим брендом, а не над ним.</p>
+                </div>
+                <!-- Tone 3 -->
+                <div class="flex-1 glass-panel p-10 rounded-[3rem] border border-green/30 hover:border-green transition-colors group mt-0 md:mt-24">
+                    <h3 class="text-3xl font-display font-black text-green mb-4 group-hover:scale-110 transition-transform">Патриотично-Игровой</h3>
+                    <p class="text-gray-300">Мы объединяем любовь к отечественному рынку с любовью к PlayStation и мобильному геймингу. Уникальный микс лояльности.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="game-demo" class="py-24 bg-darkgray relative overflow-hidden border-y border-gold/10">
+        <!-- Decoration -->
+        <div class="absolute -left-40 top-20 text-9xl font-display font-black text-white/5 select-none transform -rotate-90">PLAY</div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center reveal">
+                <div>
+                    <h2 class="font-display font-black text-4xl md:text-5xl text-gold mb-6 uppercase">05. Демо-Полигон</h2>
+                    <div class="w-20 h-2 bg-green mb-8"></div>
+                    <p class="text-lg text-gray-300 mb-6 leading-relaxed">
+                        Хватит презентаций. Протестируйте наши механики удержания внимания прямо здесь. Это базовая версия игры «3-в-ряд», которую мы можем стилизовать, усложнить мета-механиками и интегрировать в воронку продаж вашего бренда.
+                    </p>
+                    
+                    <div class="glass-panel p-6 rounded-3xl inline-block border border-gold/30 box-glow mb-8 bg-black/50">
+                        <p class="text-sm text-gray-400 uppercase font-bold mb-2 tracking-widest">Отвлечено сотрудников (Очки):</p>
+                        <div class="flex items-center gap-4">
+                            <p class="text-6xl font-display font-black text-transparent bg-clip-text bg-gradient-to-r from-gold to-yellow-200 text-glow" id="game-score">0</p>
+                            <div class="text-3xl animate-bounce hidden" id="score-multiplier">🔥</div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-400 font-bold uppercase tracking-wider border-b border-white/10 pb-2">Управление:</p>
+                        <ul class="text-sm text-gray-500 space-y-2">
+                            <li class="flex items-center gap-2"><span class="text-gold">1.</span> Кликните на любой элемент, чтобы выбрать его.</li>
+                            <li class="flex items-center gap-2"><span class="text-gold">2.</span> Кликните на соседний элемент, чтобы поменять их местами.</li>
+                            <li class="flex items-center gap-2"><span class="text-gold">3.</span> Соберите 3 или более одинаковых символа в ряд!</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="relative flex justify-center">
+                    <!-- Game Grid Container -->
+                    <div id="match3-grid" class="game-grid w-full max-w-[400px]">
+                        <!-- JS injects tiles here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="cases" class="py-24 bg-gold text-black relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 reveal">
+                <div>
+                    <h2 class="font-display font-black text-4xl md:text-5xl mb-4 uppercase">06. Наш Опыт</h2>
+                    <p class="text-xl font-bold max-w-xl">Вирусный контент и мультимедийные кроссоверы.</p>
+                </div>
+                <div class="mt-6 md:mt-0">
+                    <p class="text-3xl font-display font-black bg-black text-gold px-6 py-2 rounded-full transform -rotate-3">Абсурд работает.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 reveal">
+                <div class="bg-black/5 p-8 rounded-3xl border-2 border-black/20 hover:bg-black hover:text-white transition-colors duration-500 group">
+                    <div class="text-5xl mb-4 group-hover:text-gold transition-colors">📱</div>
+                    <h3 class="font-display font-bold text-2xl mb-4 uppercase">Контролируемый хаос</h3>
+                    <p class="group-hover:text-gray-300 font-medium">Мы мастера сталкивать бренды с актуальной мем-культурой. Мы создаем постироничные кампании, которые аудитория репостит добровольно и массово.</p>
+                </div>
+                <div class="bg-black/5 p-8 rounded-3xl border-2 border-black/20 hover:bg-black hover:text-white transition-colors duration-500 group">
+                    <div class="text-5xl mb-4 group-hover:text-gold transition-colors">🎮</div>
+                    <h3 class="font-display font-bold text-2xl mb-4 uppercase">Удержание в песочницах</h3>
+                    <p class="group-hover:text-gray-300 font-medium">Разработка браузерных раннеров и песочниц, интегрированных в воронку продаж. Пользователи играют часами, потребляя рекламный месседж нативно.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Infinite Scrolling Marquee -->
+        <div class="w-full bg-black py-4 mt-16 overflow-hidden flex whitespace-nowrap">
+            <div class="animate-[marquee_20s_linear_infinite] flex items-center space-x-8 text-gold font-display font-bold text-2xl uppercase tracking-widest">
+                <span>Уроки в бан</span> <span>•</span> <span>3-в-ряд на экран</span> <span>•</span> <span>ГОЙДА!</span> <span>•</span> <span>Уроки в бан</span> <span>•</span> <span>3-в-ряд на экран</span> <span>•</span> <span>ГОЙДА!</span> <span>•</span> <span>Уроки в бан</span> <span>•</span> <span>3-в-ряд на экран</span> <span>•</span> <span>ГОЙДА!</span>
+            </div>
+            <style>
+                @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+            </style>
+        </div>
+    </section>
+
+    <section id="advantages" class="py-24 bg-darkgray">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="font-display font-black text-4xl md:text-5xl text-white mb-16 text-center uppercase reveal">07. Почему мы?</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 reveal">
+                <div class="glass-panel p-8 rounded-2xl text-center border-t-4 border-gold">
+                    <div class="text-5xl font-display font-black text-gold mb-2">99%</div>
+                    <div class="text-sm text-gray-400 uppercase tracking-wider font-bold">Отказ от ДЗ</div>
+                    <p class="text-xs text-gray-500 mt-2">Максимальное отвлечение от конкурентов</p>
+                </div>
+                <div class="glass-panel p-8 rounded-2xl text-center border-t-4 border-green">
+                    <div class="text-5xl font-display font-black text-green mb-2">3-в-1</div>
+                    <div class="text-sm text-gray-400 uppercase tracking-wider font-bold">Эффективность</div>
+                    <p class="text-xs text-gray-500 mt-2">Игра, PR и Продажа в одном флаконе</p>
+                </div>
+                <div class="glass-panel p-8 rounded-2xl text-center border-t-4 border-white">
+                    <div class="text-5xl font-display font-black text-white mb-2">∞</div>
+                    <div class="text-sm text-gray-400 uppercase tracking-wider font-bold">Часов в игре</div>
+                    <p class="text-xs text-gray-500 mt-2">Беспрецедентное удержание аудитории</p>
+                </div>
+                <div class="glass-panel p-8 rounded-2xl text-center border-t-4 border-gold bg-gold/10">
+                    <div class="text-5xl font-display font-black text-gold mb-2">100%</div>
+                    <div class="text-sm text-gold uppercase tracking-wider font-bold">Стиль Модерн</div>
+                    <p class="text-xs text-gray-400 mt-2">Соответствие строгим стандартам Slanov</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-24 bg-black relative">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-gold/5 via-black to-black"></div>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="glass-panel p-10 md:p-16 rounded-[3rem] border border-gold/20 shadow-[0_0_50px_rgba(255,215,0,0.05)] reveal text-center">
+                <h2 class="font-display font-black text-4xl md:text-5xl text-white mb-6 uppercase">08. Ваш Ход</h2>
+                <p class="text-gray-400 mb-10 text-lg">Готовы отвлечь аудиторию от скучной рутины и влюбить ее в ваш проект? Оставьте заявку, и мы начнем разработку кампании прямо сейчас.</p>
+                
+                <form id="contactForm" class="space-y-6 text-left" onsubmit="event.preventDefault(); submitForm();">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-400 uppercase mb-2">Имя игрока (Бренд)</label>
+                            <input type="text" required class="w-full bg-darkgray border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors" placeholder="Ваша компания">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-400 uppercase mb-2">Связь (Email/TG)</label>
+                            <input type="text" required class="w-full bg-darkgray border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors" placeholder="@telegram / email">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-400 uppercase mb-2">Какую скуку нужно развеять?</label>
+                        <textarea rows="4" class="w-full bg-darkgray border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors" placeholder="Опишите задачу..."></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-gold text-black font-display font-black text-2xl uppercase py-5 rounded-xl hover:bg-yellow-400 hover:shadow-[0_0_30px_rgba(255,215,0,0.6)] transition-all duration-300 mt-4">
+                        Запустить кампанию!
+                    </button>
+                    <p class="text-center text-white/50 text-sm mt-4 font-bold tracking-widest uppercase">Завершать важные мысли нужно правильно:</p>
+                    <p class="text-center text-gold font-display font-black text-4xl mt-2 text-glow">ГОЙДА!</p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-black py-8 border-t border-white/10 text-center relative z-10">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="text-gray-500 font-bold mb-2">© 2026 Партия «Slanov» B2B Division.</p>
+            <p class="text-gray-600 text-sm">Одобрено министерством 3-в-ряд. Все права защищены. <span class="text-gold">Гойда!</span></p>
+        </div>
+    </footer>
+
+    <div id="customAlert" class="fixed inset-0 z-[100] flex items-center justify-center hidden opacity-0 transition-opacity duration-300 bg-black/80 backdrop-blur-sm">
+        <div class="glass-panel p-8 rounded-3xl border-2 border-gold max-w-sm w-full mx-4 text-center transform scale-95 transition-transform duration-300" id="alertBox">
+            <div class="text-6xl mb-4">🏆</div>
+            <h3 class="font-display font-black text-2xl text-gold mb-2 uppercase">Заявка принята!</h3>
+            <p class="text-white mb-6">Ваш запрос отправлен в министерство 3-в-ряд. Мы скоро свяжемся с вами для начала игры.</p>
+            <button onclick="closeAlert()" class="w-full py-3 bg-green text-black font-bold uppercase rounded-xl hover:bg-green/80 transition-colors">
+                Понятно. Гойда!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if(target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                    // Close mobile menu if open
+                    document.getElementById('mobile-menu').classList.add('hidden');
+                }
+            });
+        });
+
+        // Mobile menu toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Navbar blur and style on scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-black/90', 'shadow-[0_4px_30px_rgba(255,215,0,0.1)]');
+                navbar.classList.remove('border-b-0');
+            } else {
+                navbar.classList.remove('bg-black/90', 'shadow-[0_4px_30px_rgba(255,215,0,0.1)]');
+                navbar.classList.add('border-b-0');
+            }
+        });
+
+        // Scroll Reveal Animation (Intersection Observer)
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealCallback = (entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target); // Trigger only once
+                }
+            });
+        };
+
+        const revealOptions = {
+            threshold: 0.15, // Trigger when 15% of element is visible
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const revealObserver = new IntersectionObserver(revealCallback, revealOptions);
+        
+        revealElements.forEach(el => {
+            revealObserver.observe(el);
+        });
+
+        // Match-3 Game Engine
+        const gridElement = document.getElementById('match3-grid');
+        const scoreDisplay = document.getElementById('game-score');
+        const multiplierIcon = document.getElementById('score-multiplier');
+        const boardWidth = 6;
+        let gameSquares = [];
+        let currentScore = 0;
+        let selectedGameTile = null;
+        let isGameAnimating = false;
+
+        // Элементы игры в стиле Slanov
+        const gameItemTypes = [
+            { id: 'gold', icon: '💎', color: 'bg-yellow-500' },
+            { id: 'hw', icon: '📚', color: 'bg-red-500' },
+            { id: 'gamepad', icon: '🎮', color: 'bg-green-500' },
+            { id: 'energy', icon: '⚡', color: 'bg-blue-500' },
+            { id: 'cup', icon: '🏆', color: 'bg-purple-500' }
+        ];
+
+        function initGame() {
+            if(!gridElement) return;
+            gridElement.innerHTML = '';
+            gameSquares = [];
+            currentScore = 0;
+            updateScoreDisplay();
+
+            for (let i = 0; i < boardWidth * boardWidth; i++) {
+                const square = document.createElement('div');
+                square.setAttribute('id', i);
+                
+                let randomType = gameItemTypes[Math.floor(Math.random() * gameItemTypes.length)];
+                setTileType(square, randomType.id);
+
+                gridElement.appendChild(square);
+                gameSquares.push(square);
+
+                square.addEventListener('click', () => handleGameTileClick(square));
+            }
+            
+            // Очистка изначальных совпадений без анимации и очков
+            setTimeout(() => checkGameMatches(true), 100);
+        }
+
+        function setTileType(square, typeId) {
+            square.setAttribute('data-type', typeId);
+            if (typeId === '') {
+                square.innerHTML = '';
+                square.className = 'game-tile glass-panel';
+                return;
+            }
+            let typeInfo = gameItemTypes.find(t => t.id === typeId);
+            if (typeInfo) {
+                square.innerHTML = typeInfo.icon;
+                square.className = `game-tile glass-panel ${typeInfo.color}`;
+            }
+        }
+
+        function handleGameTileClick(square) {
+            if (isGameAnimating) return;
+
+            if (!selectedGameTile) {
+                // Выбор первого тайла
+                if(square.getAttribute('data-type') !== '') {
+                    selectedGameTile = square;
+                    square.classList.add('selected');
+                }
+            } else {
+                // Выбор второго тайла
+                let currentId = parseInt(selectedGameTile.id);
+                let targetId = parseInt(square.id);
+
+                // Проверка на соседство (верх, низ, лево, право)
+                let validMoves = [currentId - 1, currentId + 1, currentId - boardWidth, currentId + boardWidth];
+                
+                // Исключаем перенос строк (края поля)
+                if (currentId % boardWidth === 0) validMoves = validMoves.filter(id => id !== currentId - 1);
+                if (currentId % boardWidth === boardWidth - 1) validMoves = validMoves.filter(id => id !== currentId + 1);
+
+                if (validMoves.includes(targetId) && square.getAttribute('data-type') !== '') {
+                    // Меняем местами
+                    swapGameTiles(selectedGameTile, square);
+                    selectedGameTile.classList.remove('selected');
+                    isGameAnimating = true;
+
+                    // Проверяем совпадения
+                    setTimeout(() => {
+                        let matchFound = checkGameMatches();
+                        if (!matchFound) {
+                            // Возвращаем обратно, если нет совпадения
+                            setTimeout(() => {
+                                swapGameTiles(selectedGameTile, square);
+                                isGameAnimating = false;
+                                selectedGameTile = null;
+                            }, 300);
+                        } else {
+                            selectedGameTile = null;
+                        }
+                    }, 250);
+                } else {
+                    // Кликнули далеко или на себя — меняем выделение
+                    selectedGameTile.classList.remove('selected');
+                    if (square !== selectedGameTile && square.getAttribute('data-type') !== '') {
+                        selectedGameTile = square;
+                        square.classList.add('selected');
+                    } else {
+                        selectedGameTile = null;
+                    }
+                }
+            }
+        }
+
+        function swapGameTiles(tile1, tile2) {
+            let type1 = tile1.getAttribute('data-type');
+            let type2 = tile2.getAttribute('data-type');
+            setTileType(tile1, type2);
+            setTileType(tile2, type1);
+        }
+
+        function checkGameMatches(isInit = false) {
+            let matchedIndices = new Set();
+
+            // Проверка горизонталей
+            for (let i = 0; i < boardWidth * boardWidth; i++) {
+                if (i % boardWidth > boardWidth - 3) continue; // Пропускаем последние 2 колонки
+                let row = [i, i+1, i+2];
+                let type = gameSquares[i].getAttribute('data-type');
+                if (type && row.every(idx => gameSquares[idx].getAttribute('data-type') === type)) {
+                    row.forEach(idx => matchedIndices.add(idx));
+                }
+            }
+
+            // Проверка вертикалей
+            for (let i = 0; i < boardWidth * (boardWidth - 2); i++) {
+                let col = [i, i+boardWidth, i+boardWidth*2];
+                let type = gameSquares[i].getAttribute('data-type');
+                if (type && col.every(idx => gameSquares[idx].getAttribute('data-type') === type)) {
+                    col.forEach(idx => matchedIndices.add(idx));
+                }
+            }
+
+            if (matchedIndices.size > 0) {
+                isGameAnimating = true;
+                if(!isInit) {
+                    // Подсчет очков: базово 10 за кристалл, бонусы за большие комбинации
+                    let points = matchedIndices.size * 10;
+                    if (matchedIndices.size > 3) points *= 2;
+                    currentScore += points;
+                    updateScoreDisplay();
+                    
+                    if (matchedIndices.size > 3) {
+                        multiplierIcon.classList.remove('hidden');
+                        setTimeout(() => multiplierIcon.classList.add('hidden'), 1000);
+                    }
+                }
+                
+                matchedIndices.forEach(index => {
+                    if(!isInit) gameSquares[index].classList.add('popping');
+                    setTimeout(() => {
+                        setTileType(gameSquares[index], '');
+                        gameSquares[index].classList.remove('popping');
+                    }, isInit ? 0 : 300);
+                });
+
+                setTimeout(() => dropGameTiles(isInit), isInit ? 0 : 350);
+                return true;
+            }
+            isGameAnimating = false;
+            return false;
+        }
+
+        function dropGameTiles(isInit = false) {
+            let moved = false;
+            // Падение вниз
+            for (let i = boardWidth * boardWidth - 1 - boardWidth; i >= 0; i--) { // Идем снизу вверх
+                if (gameSquares[i + boardWidth].getAttribute('data-type') === '' && gameSquares[i].getAttribute('data-type') !== '') {
+                    swapGameTiles(gameSquares[i], gameSquares[i + boardWidth]);
+                    moved = true;
+                }
+            }
+
+            // Заполнение верхнего ряда
+            for (let i = 0; i < boardWidth; i++) {
+                if (gameSquares[i].getAttribute('data-type') === '') {
+                    let randomType = gameItemTypes[Math.floor(Math.random() * gameItemTypes.length)];
+                    setTileType(gameSquares[i], randomType.id);
+                    moved = true;
+                }
+            }
+
+            if (moved) {
+                setTimeout(() => dropGameTiles(isInit), isInit ? 0 : 100);
+            } else {
+                setTimeout(() => {
+                    if (!checkGameMatches(isInit)) {
+                        isGameAnimating = false; // Разблокируем игру, если цепных реакций больше нет
+                    }
+                }, isInit ? 0 : 150);
+            }
+        }
+
+        function updateScoreDisplay() {
+            if(scoreDisplay) {
+                // Анимация числа
+                scoreDisplay.style.transform = 'scale(1.2)';
+                scoreDisplay.innerHTML = currentScore;
+                setTimeout(() => {
+                    scoreDisplay.style.transform = 'scale(1)';
+                }, 150);
+            }
+        }
+
+        // Запуск при загрузке
+        if(document.getElementById('match3-grid')) {
+            initGame();
+        }
+
+        // Form submission modal (replacement for alert())
+        const alertModal = document.getElementById('customAlert');
+        const alertBox = document.getElementById('alertBox');
+
+        function submitForm() {
+            alertModal.classList.remove('hidden');
+            // Small delay to allow display:block to apply before changing opacity for transition
+            setTimeout(() => {
+                alertModal.classList.remove('opacity-0');
+                alertBox.classList.remove('scale-95');
+                alertBox.classList.add('scale-100');
+            }, 10);
+            
+            // Reset form
+            document.getElementById('contactForm').reset();
+        }
+
+        function closeAlert() {
+            alertModal.classList.add('opacity-0');
+            alertBox.classList.remove('scale-100');
+            alertBox.classList.add('scale-95');
+            setTimeout(() => {
+                alertModal.classList.add('hidden');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
